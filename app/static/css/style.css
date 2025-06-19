@@ -1,0 +1,24 @@
+.chat-container {
+    height: 70vh;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.message {
+    margin-bottom: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+}
+
+.user-message {
+    background-color: #e9ecef;
+    margin-left: 20%;
+}
+
+.bot-message {
+    background-color: #f8f9fa;
+    margin-right: 20%;
+}

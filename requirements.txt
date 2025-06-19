@@ -1,0 +1,44 @@
+fastapi==0.110.2
+uvicorn[standard]==0.29.0
+python-multipart==0.0.9
+
+# Core utility libs
+pydantic==2.7.2
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+jinja2==3.1.4
+requests==2.32.3
+PyYAML==6.0.2
+fastjsonschema==2.21.1
+httpcore==1.0.7
+
+# Data & scientific
+numpy==1.26.4
+pandas==2.2.3
+
+# Database
+SQLAlchemy==2.0.27
+alembic==1.13.1
+psycopg2-binary==2.9.9
+
+# Vector DB & embedding
+pymilvus==2.3.5
+
+# LangChain ecosystem – install latest compatible versions
+langchain
+langchain-community
+langchain-openai
+langchain-text-splitters
+langsmith
+
+# OpenAI and tokenization
+openai==1.25.0
+tiktoken==0.6.0
+
+# Document processing
+pypdf==5.1.0
+docx2txt==0.8
+python-docx==1.1.2
+
+# Async HTTP client
+aiohttp==3.11.14
