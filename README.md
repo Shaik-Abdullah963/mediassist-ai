@@ -138,8 +138,8 @@ Ensure you have the following installed:
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Shaik-Abdullah963/RAG.git
-cd RAG-Project
+git clone https://github.com/Shaik-Abdullah963/mediassist-ai.git
+cd mediassist-ai
 ```
 
 ### 2. Create a Python Virtual Environment
