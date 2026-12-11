@@ -93,7 +93,8 @@ pip install uvicorn fastapi langchain langchain_community langchain_openai pymil
 ## Accessing the Application
 
 Once the application is running, you can access it at:
-- **URL**: http://localhost:8080
+- **Option 1 (Docker)**: http://localhost:8000
+- **Option 2 (local)**: http://localhost:8080
 - The web interface allows you to:
   - Upload documents
   - Search through documents using natural language
@@ -119,7 +120,7 @@ When you're done using the application, you can stop it by:
    - Make sure Docker Desktop is running before starting the application
 
 2. **Port Conflicts**
-   - If ports 8080, 5432, or 19530 are already in use, you may need to stop other applications using these ports
+   - If ports 8000, 8080, 5432, or 19530 are already in use, you may need to stop other applications using these ports
 
 3. **Invalid OpenAI API Key**
    - Check that your OpenAI API key in the `.env` file is correct and has sufficient credits

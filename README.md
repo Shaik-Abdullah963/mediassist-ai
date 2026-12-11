@@ -189,26 +189,13 @@ COLLECTION_NAME=collection_name
 ### 5. Set Up PostgreSQL
 Create a PostgreSQL database and update the `DATABASE_URL` in the `.env` file.
 
-### 6. Set Up Alembic for Database Migrations
-
-- Initialize Alembic:
-```bash
-alembic init alembic
-```
-- Configure `alembic.ini` to point to your `DATABASE_URL`.
-- Generate Migrations:
-```bash
-alembic revision --autogenerate -m "Initial migration"
-```
-- Apply Migrations:
-```bash
-alembic upgrade head
-```
+### 6. Database Table
+The app creates its table when it starts, so there is no migration step for a new database.
 
 ### 7. Start Milvus (Vector Database)
-Using Docker Compose, start Milvus:
+Using Docker Compose, start Milvus and the services it needs:
 ```bash
-docker-compose up -d
+docker compose up -d etcd minio standalone
 ```
 Ensure Milvus is running by checking the logs:
 ```bash
@@ -217,7 +204,7 @@ docker logs milvus-standalone
 
 ### 8. Start the FastAPI Server
 ```bash
-python app/main.py
+python -m uvicorn app.main:app --port 8000
 ```
 The server will be available at `http://localhost:8000`.
 

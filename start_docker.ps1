@@ -22,6 +22,6 @@ Write-Host "This will start PostgreSQL, Milvus, and the RAG application" -Foregr
 docker-compose up --build -d
 
 Write-Host "Containers are starting in the background..." -ForegroundColor Green
-Write-Host "You can access the application at: http://localhost:8080" -ForegroundColor Green
+Write-Host "You can access the application at: http://localhost:8000" -ForegroundColor Green
 Write-Host "To view logs, run: docker-compose logs -f" -ForegroundColor Yellow
 Write-Host "To stop the application, run: .\stop_docker.ps1" -ForegroundColor Yellow
