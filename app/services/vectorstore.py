@@ -23,7 +23,7 @@ def initialize_vectorstore():
         except Exception as e:
             logger.warning(f"Error disconnecting: {str(e)}")
         
-        connections.connect(alias="default", host="localhost", port="19530")
+        connections.connect(alias="default", uri=settings.MILVUS_URI)
         logger.info("Successfully connected to Milvus")
         
         logger.info("Initializing OpenAI embeddings...")
@@ -68,7 +68,7 @@ def initialize_vectorstore():
         vectorstore = Milvus.from_documents(
             docs,
             embeddings,
-            connection_args={"host": "localhost", "port": "19530"},
+            connection_args={"uri": settings.MILVUS_URI},
             collection_name=settings.COLLECTION_NAME
         )
         logger.info("Milvus Vector Store initialization complete.")
@@ -87,7 +87,7 @@ def create_vectorstore_from_file(file_path):
         except Exception as e:
             logger.warning(f"Error disconnecting: {str(e)}")
             
-        connections.connect(alias="default", host="localhost", port="19530")
+        connections.connect(alias="default", uri=settings.MILVUS_URI)
         
         # Initialize embeddings
         embeddings = OpenAIEmbeddings(
@@ -128,7 +128,7 @@ def create_vectorstore_from_file(file_path):
         vectorstore = Milvus.from_documents(
             docs,
             embeddings,
-            connection_args={"host": "localhost", "port": "19530"},
+            connection_args={"uri": settings.MILVUS_URI},
             collection_name=collection_name
         )
         

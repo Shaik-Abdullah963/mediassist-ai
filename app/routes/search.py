@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File, Query
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from langchain_core.messages import AIMessage, HumanMessage
 from app.services.retrieval_chain import setup_retrieval_chain, create_new_retrieval_chain
 from app.models.model import RequestLog
 from app.config.db import SessionLocal
@@ -10,7 +11,7 @@ import datetime
 import json
 import logging
 import traceback
-from typing import Optional
+from typing import List, Literal
 
 router = APIRouter()
 
@@ -30,8 +31,24 @@ except Exception as e:
     logger.error(f"Error setting up RAG chain: {str(e)}\n{traceback.format_exc()}")
     raise
 
+# Only the most recent messages are sent to the model, to limit cost and prompt size
+MAX_HISTORY_MESSAGES = 10
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
 class QueryRequest(BaseModel):
     query: str
+    # Earlier messages, oldest first. The browser sends them, so the server keeps no per-user state.
+    chat_history: List[ChatMessage] = Field(default_factory=list)
+
+def to_langchain_messages(history: List[ChatMessage]):
+    """Convert the most recent chat messages to the types LangChain expects."""
+    return [
+        HumanMessage(content=m.content) if m.role == "user" else AIMessage(content=m.content)
+        for m in history[-MAX_HISTORY_MESSAGES:]
+    ]
 
 @router.post("/upload")
 async def upload_file(file: UploadFile = File(...)):
@@ -71,7 +88,7 @@ async def search_articles(request: QueryRequest):
         logger.info("Invoking RAG chain...")
         chain_input = {
             "input": request.query,
-            "chat_history": []
+            "chat_history": to_langchain_messages(request.chat_history)
         }
         logger.debug(f"Chain input: {chain_input}")
         

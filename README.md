@@ -18,7 +18,7 @@ This project implements a Retrieval-Augmented Generation (RAG) chatbot designed 
      - Question converted to embeddings
      - Milvus searches for relevant document chunks
      - ChatGPT generates contextual answers
-     - Chat history maintained for context-aware responses
+     - The browser sends earlier messages with each question, so follow-ups like "What is its dose?" work
 
 3. **Key Components**
    - **Vector Store (Milvus)**
@@ -72,7 +72,7 @@ This project implements a Retrieval-Augmented Generation (RAG) chatbot designed 
         <td style="text-align:center;">
             <img src="app/static/img/usecase3.png" width="700" alt="Researchers">
             <p><strong>Researchers</strong></p>
-            <p>You can list the last 10 records by default using the /history endpoint.</p>
+            <p>You can list the last 10 records by default using the /api/history/ endpoint.</p>
         </td>
     </tr>
 
@@ -115,11 +115,8 @@ The application uses a PostgreSQL database to log user queries and responses. Be
 | Column Name   | Data Type | Description                            |
 |---------------|-----------|----------------------------------------|
 | `id`          | INTEGER   | Primary Key, Auto-incremented.         |
-| `request`     | TEXT      | JSON representation of the request.    |
-| `response`    | TEXT      | JSON representation of the response.   |
-| `status_code` | INTEGER   | HTTP status code of the response.      |
-| `duration`    | FLOAT     | Time taken to process the request.     |
-| `log_level`   | TEXT      | Level of logging (e.g., INFO, ERROR).  |
+| `query`       | TEXT      | The user's question.                   |
+| `response`    | TEXT      | The answer, stored as JSON.            |
 | `created_date`| TIMESTAMP | Timestamp of the log entry creation.   |
 
 ---
@@ -131,6 +128,30 @@ Ensure you have the following installed:
 - Python 3.9+
 - Docker and Docker Compose
 - PostgreSQL
+
+---
+
+## Quick Start with Docker
+
+This starts the app, PostgreSQL, and Milvus together:
+
+```bash
+git clone https://github.com/Shaik-Abdullah963/mediassist-ai.git
+cd mediassist-ai
+echo "OPENAI_API_KEY=<your_openai_api_key>" > .env
+docker compose up --build
+```
+
+Open `http://localhost:8000` when the log shows "Uvicorn running". The first start takes a few minutes.
+
+## Run the Tests
+
+The tests use a fake RAG chain, so they need no API key or databases:
+
+```bash
+pip install -r requirements.txt pytest
+python -m pytest tests
+```
 
 ---
 
@@ -205,18 +226,22 @@ The server will be available at `http://localhost:8000`.
 ## Usage
 
 ### Search Endpoint
-- **URL:** `/search/`
+- **URL:** `/api/search`
 - **Method:** `POST`
 - **Payload:**
 ```json
 {
-    "query": "What is Ibuprofen?"
+    "query": "What is its dose?",
+    "chat_history": [
+        {"role": "user", "content": "What is Ibuprofen?"},
+        {"role": "assistant", "content": "Ibuprofen is an anti-inflammatory medicine."}
+    ]
 }
 ```
+`chat_history` is optional. The server uses the 10 most recent messages.
 - **Response:**
 ```json
 {
-    "query": "What is Ibuprofen?",
     "answer": "Ibuprofen is listed in the WHO Model List of Essential Medicines (18th edition, April 2013) under the category of Non-opioids and non-steroidal anti-inflammatory medicines (NSAIMs). It is available in the following forms: Oral liquid: 200 mg/5 ml - Tablet: 200 mg; 400 mg; 600 mg It is noted that ibuprofen is not recommended for children less than 3 months old."
 }
 ```
@@ -224,9 +249,9 @@ The server will be available at `http://localhost:8000`.
 
 ### Chat History Endpoint
 
-- **URL:** `/history/`
+- **URL:** `/api/history/`
 - **Method:** `GET`
-- **Description:** Retrieves the last 10  request logs stored in the database. 
+- **Description:** Returns the most recent questions and answers, newest first. Use `?limit=` to change the number (default 10).
 
 ---
 

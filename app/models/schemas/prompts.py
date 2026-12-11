@@ -4,6 +4,8 @@ contextualize_q_prompt = ChatPromptTemplate.from_messages([
     ("system", 
      """You are a knowledgeable pharmaceutical assistant. Your role is to help users understand drug-related queries.
      Rephrase the question to be clear, specific, and focused on drug information.
+     Use the chat history to fill in anything the question refers to, such as "it" or "that drug".
+     Return only the rephrased question. Do not answer it.
      Consider aspects like:
      - Drug names and classifications
      - Dosage and administration

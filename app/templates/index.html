@@ -377,6 +377,7 @@
         const switchStatus = document.getElementById('switchStatus');
         let uploadsList = [];
         let currentUploadedFile = null;
+        let chatHistory = []; // questions and answers about the current document
         let selectedDocument = null;
 
         // Map file extensions to Font Awesome icons
@@ -543,6 +544,7 @@
                 switchStatus.className = 'alert alert-success';
                 switchStatus.textContent = result.message;
                 currentUploadedFile = filename;
+                chatHistory = [];
                 uploadStatus.className = 'alert alert-success';
                 uploadStatus.textContent = `Document switched to ${filename}. You can now ask questions about it.`;
                 uploadStatus.classList.remove('hidden');
@@ -756,6 +758,7 @@
                 uploadStatus.className = 'alert alert-success';
                 uploadStatus.textContent = 'File uploaded successfully! Processing complete.';
                 currentUploadedFile = file.name;
+                chatHistory = [];
                 
                 // Simulate processing delay
                 await new Promise(resolve => setTimeout(resolve, 1000));
@@ -798,7 +801,7 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ query: message })
+                    body: JSON.stringify({ query: message, chat_history: chatHistory })
                 });
 
                 if (!response.ok) {
@@ -807,6 +810,10 @@
 
                 const result = await response.json();
                 appendMessage(result.answer, false);
+                chatHistory.push(
+                    { role: 'user', content: message },
+                    { role: 'assistant', content: result.answer }
+                );
             } catch (error) {
                 console.error('Search error:', error);
                 appendMessage('Sorry, there was an error processing your question. Please try again.', false);

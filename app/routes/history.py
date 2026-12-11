@@ -19,10 +19,8 @@ async def get_chat_history(limit: int = 10):
             history = [
                 {
                     "id": log.id,
-                    "request": json.loads(log.request),
-                    "response": json.loads(log.response),
-                    "status_code": log.status_code,
-                    "duration": log.duration,
+                    "query": log.query,
+                    "answer": json.loads(log.response)["answer"],
                     "created_date": log.created_date
                 }
                 for log in logs
